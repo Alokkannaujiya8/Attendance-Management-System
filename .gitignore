@@ -2,6 +2,10 @@
 # Attendance Management System - Root .gitignore (.NET 10 + Angular 20)
 # ==============================================================================
 
+# Frontend is tracked in its own dedicated GitHub repository:
+# https://github.com/Alokkannaujiya8/Attendance-Management-System-Frontend
+/Frontend/
+
 # ------------------------------------------------------------------------------
 # .NET / C# Build Artifacts
 # ------------------------------------------------------------------------------
