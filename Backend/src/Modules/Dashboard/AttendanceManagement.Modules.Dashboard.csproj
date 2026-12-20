@@ -2,6 +2,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AttendanceManagement.SharedKernel\AttendanceManagement.SharedKernel.csproj" />
+    <ProjectReference Include="..\Employees\AttendanceManagement.Modules.Employees.csproj" />
+    <ProjectReference Include="..\Attendance\AttendanceManagement.Modules.Attendance.csproj" />
+    <ProjectReference Include="..\Leaves\AttendanceManagement.Modules.Leaves.csproj" />
+    <ProjectReference Include="..\Holidays\AttendanceManagement.Modules.Holidays.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

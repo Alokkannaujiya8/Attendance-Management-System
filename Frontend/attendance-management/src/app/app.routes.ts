@@ -63,6 +63,12 @@ export const routes: Routes = [
         path: 'leaves',
         loadComponent: () =>
           import('./features/leaves/leaves.component').then((m) => m.LeavesComponent)
+      },
+      {
+        path: 'reports',
+        canActivate: [roleGuard(['Admin', 'HR'])],
+        loadComponent: () =>
+          import('./features/reports/reports.component').then((m) => m.ReportsComponent)
       }
     ]
   },

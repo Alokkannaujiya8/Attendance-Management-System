@@ -5,9 +5,11 @@ using AttendanceManagement.Modules.Attendance;
 using AttendanceManagement.Modules.Auth;
 using AttendanceManagement.Modules.Auth.Domain;
 using AttendanceManagement.Modules.Auth.Infrastructure;
+using AttendanceManagement.Modules.Dashboard;
 using AttendanceManagement.Modules.Employees;
 using AttendanceManagement.Modules.Holidays;
 using AttendanceManagement.Modules.Leaves;
+using AttendanceManagement.Modules.Reports;
 using AttendanceManagement.Modules.Shifts;
 using AttendanceManagement.SharedKernel.Abstractions;
 using AttendanceManagement.SharedKernel.Behaviors;
@@ -50,6 +52,8 @@ try
     builder.Services.AddLeavesModule(builder.Configuration);
     builder.Services.AddShiftsModule(builder.Configuration);
     builder.Services.AddHolidaysModule(builder.Configuration);
+    builder.Services.AddDashboardModule();
+    builder.Services.AddReportsModule();
 
     // CQRS (MediatR) + FluentValidation pipeline
     var moduleAssemblies = new[]
@@ -59,7 +63,9 @@ try
         typeof(AttendanceModuleExtensions).Assembly,
         typeof(LeavesModuleExtensions).Assembly,
         typeof(ShiftsModuleExtensions).Assembly,
-        typeof(HolidaysModuleExtensions).Assembly
+        typeof(HolidaysModuleExtensions).Assembly,
+        typeof(DashboardModuleExtensions).Assembly,
+        typeof(ReportsModuleExtensions).Assembly
     };
 
     builder.Services.AddMediatR(cfg =>
@@ -148,6 +154,8 @@ try
     app.MapEmployeeEndpoints();
     app.MapAttendanceEndpoints();
     app.MapLeaveEndpoints();
+    app.MapDashboardEndpoints();
+    app.MapReportEndpoints();
 
     await app.RunAsync();
 }

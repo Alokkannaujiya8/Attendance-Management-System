@@ -189,7 +189,7 @@ export class MainLayoutComponent {
     { label: 'Leaves', route: '/leaves', icon: 'bi-calendar-event', roles: ['Admin', 'HR', 'Employee'], ready: true },
     { label: 'Shifts', route: '/shifts', icon: 'bi-alarm', roles: ['Admin', 'HR'], ready: true },
     { label: 'Holidays', route: '/holidays', icon: 'bi-sun', roles: ['Admin', 'HR', 'Employee'], ready: true },
-    { label: 'Reports', route: '/reports', icon: 'bi-file-earmark-bar-graph', roles: ['Admin', 'HR'], ready: false }
+    { label: 'Reports', route: '/reports', icon: 'bi-file-earmark-bar-graph', roles: ['Admin', 'HR'], ready: true }
   ];
 
   protected readonly visibleNavItems = computed(() => {
