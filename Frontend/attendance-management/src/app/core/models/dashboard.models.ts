@@ -1,5 +1,4 @@
-import { AttendanceRecordDto } from './attendance.models';
-import { HolidayDto } from './employee.models';
+import { HolidayDto } from './holiday.models';
 
 export interface AdminDashboardDto {
   date: string;
@@ -31,18 +30,4 @@ export interface EmployeeDashboardDto {
   pendingLeaveRequests: number;
   approvedLeavesThisYear: number;
   upcomingHolidays: HolidayDto[];
-}
-
-export interface AttendanceReportDto {
-  title: string;
-  fromDate: string;
-  toDate: string;
-  totalRecords: number;
-  presentCount: number;
-  absentCount: number;
-  halfDayCount: number;
-  onLeaveCount: number;
-  lateCount: number;
-  totalWorkingHours: number;
-  records: AttendanceRecordDto[];
 }

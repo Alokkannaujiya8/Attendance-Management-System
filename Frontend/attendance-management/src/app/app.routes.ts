@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, roleGuard } from './core/guards/auth.guard';
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -22,26 +24,8 @@ export const routes: Routes = [
       },
       {
         path: 'employees',
-        canActivate: [roleGuard(['Admin', 'HR'])],
-        loadComponent: () =>
-          import('./features/employees/employee-list.component').then((m) => m.EmployeeListComponent)
-      },
-      {
-        path: 'employees/new',
-        canActivate: [roleGuard(['Admin', 'HR'])],
-        loadComponent: () =>
-          import('./features/employees/employee-form.component').then((m) => m.EmployeeFormComponent)
-      },
-      {
-        path: 'employees/:id',
-        loadComponent: () =>
-          import('./features/employees/employee-details.component').then((m) => m.EmployeeDetailsComponent)
-      },
-      {
-        path: 'employees/:id/edit',
-        canActivate: [roleGuard(['Admin', 'HR'])],
-        loadComponent: () =>
-          import('./features/employees/employee-form.component').then((m) => m.EmployeeFormComponent)
+        loadChildren: () =>
+          import('./features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES)
       },
       {
         path: 'shifts',

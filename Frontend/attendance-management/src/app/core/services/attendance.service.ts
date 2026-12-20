@@ -7,7 +7,7 @@ import {
   MarkAttendanceRequest,
   MonthlyAttendanceSummaryDto
 } from '../models/attendance.models';
-import { PagedResult } from '../models/employee.models';
+import { PagedResult } from '../models/common.models';
 
 @Injectable({ providedIn: 'root' })
 export class AttendanceService {

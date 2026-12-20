@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateHolidayRequest, HolidayDto } from '../models/employee.models';
+import { CreateHolidayRequest, HolidayDto } from '../models/holiday.models';
 
 @Injectable({ providedIn: 'root' })
 export class HolidayService {

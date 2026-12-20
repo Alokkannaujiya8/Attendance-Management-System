@@ -1,136 +1,22 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AttendanceReportDto } from '../../core/models/dashboard-reports.models';
 import { EmployeeDto } from '../../core/models/employee.models';
-import { ReportsService } from '../../core/services/dashboard-reports.service';
+import { AttendanceReportDto } from '../../core/models/reports.models';
 import { EmployeeService } from '../../core/services/employee.service';
+import { ReportsService } from '../../core/services/reports.service';
 import { ToastService } from '../../core/services/toast.service';
+import { extractHttpErrorMessage } from '../../core/utils/http-error.util';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 
 @Component({
   selector: 'app-reports',
-  imports: [FormsModule, DatePipe],
-  template: `
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-      <div>
-        <h3 class="fw-bold mb-1">Reports &amp; Analytics</h3>
-        <p class="text-muted mb-0">Daily, monthly, and employee-wise attendance reports with Excel &amp; PDF exports.</p>
-      </div>
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-success" [disabled]="exporting()" (click)="downloadExcel()">
-          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
-        </button>
-        <button type="button" class="btn btn-danger" [disabled]="exporting()" (click)="downloadPdf()">
-          <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
-        </button>
-      </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="ams-card p-3 mb-4">
-      <div class="row g-2 align-items-end">
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-semibold text-muted">Report Type</label>
-          <select class="form-select" [ngModel]="mode()" (ngModelChange)="mode.set($event)">
-            <option value="monthly">Monthly</option>
-            <option value="daily">Daily</option>
-            <option value="employee">Employee-wise</option>
-          </select>
-        </div>
-
-        @if (mode() === 'daily') {
-          <div class="col-6 col-md-3">
-            <label class="form-label small fw-semibold text-muted">Date</label>
-            <input type="date" class="form-control" [ngModel]="selectedDate()" (ngModelChange)="selectedDate.set($event)" />
-          </div>
-        } @else if (mode() === 'monthly') {
-          <div class="col-3 col-md-2">
-            <label class="form-label small fw-semibold text-muted">Year</label>
-            <input type="number" class="form-control" [ngModel]="year()" (ngModelChange)="year.set($event)" />
-          </div>
-          <div class="col-3 col-md-2">
-            <label class="form-label small fw-semibold text-muted">Month</label>
-            <select class="form-select" [ngModel]="month()" (ngModelChange)="month.set(+$event)">
-              @for (m of months; track m.value) {
-                <option [value]="m.value">{{ m.label }}</option>
-              }
-            </select>
-          </div>
-        } @else {
-          <div class="col-6 col-md-3">
-            <label class="form-label small fw-semibold text-muted">Employee</label>
-            <select class="form-select" [ngModel]="employeeId()" (ngModelChange)="employeeId.set($event)">
-              <option value="">-- Select --</option>
-              @for (e of employees(); track e.id) {
-                <option [value]="e.id">{{ e.employeeCode }} - {{ e.fullName }}</option>
-              }
-            </select>
-          </div>
-          <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold text-muted">From</label>
-            <input type="date" class="form-control" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event)" />
-          </div>
-          <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold text-muted">To</label>
-            <input type="date" class="form-control" [ngModel]="toDate()" (ngModelChange)="toDate.set($event)" />
-          </div>
-        }
-
-        @if (mode() !== 'employee') {
-          <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold text-muted">Department</label>
-            <input type="text" class="form-control" placeholder="All" [ngModel]="department()" (ngModelChange)="department.set($event)" />
-          </div>
-        }
-
-        <div class="col-12 col-md-2">
-          <button type="button" class="btn btn-primary w-100" [disabled]="loading()" (click)="generate()">
-            <i class="bi bi-arrow-repeat me-1"></i> Generate
-          </button>
-        </div>
-      </div>
-    </div>
-
-    @if (report(); as r) {
-      <div class="row g-2 mb-3">
-        <div class="col-4 col-md-2"><div class="ams-card p-2 text-center"><div class="small text-muted">Total</div><div class="fw-bold fs-5">{{ r.totalRecords }}</div></div></div>
-        <div class="col-4 col-md-2"><div class="ams-card p-2 text-center"><div class="small text-muted">Present</div><div class="fw-bold fs-5 text-success">{{ r.presentCount }}</div></div></div>
-        <div class="col-4 col-md-2"><div class="ams-card p-2 text-center"><div class="small text-muted">Absent</div><div class="fw-bold fs-5 text-danger">{{ r.absentCount }}</div></div></div>
-        <div class="col-4 col-md-2"><div class="ams-card p-2 text-center"><div class="small text-muted">Half-Day</div><div class="fw-bold fs-5 text-warning">{{ r.halfDayCount }}</div></div></div>
-        <div class="col-4 col-md-2"><div class="ams-card p-2 text-center"><div class="small text-muted">On Leave</div><div class="fw-bold fs-5 text-info">{{ r.onLeaveCount }}</div></div></div>
-        <div class="col-4 col-md-2"><div class="ams-card p-2 text-center"><div class="small text-muted">Hours</div><div class="fw-bold fs-5">{{ r.totalWorkingHours }}</div></div></div>
-      </div>
-
-      <div class="ams-card overflow-hidden">
-        <div class="px-4 py-3 border-bottom">
-          <h6 class="fw-bold mb-0">{{ r.title }}</h6>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr><th>Date</th><th>Code</th><th>Employee</th><th>Department</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-              @for (row of r.records; track row.id) {
-                <tr>
-                  <td>{{ row.attendanceDate }}</td>
-                  <td><code>{{ row.employeeCode }}</code></td>
-                  <td>{{ row.employeeName }}</td>
-                  <td>{{ row.department }}</td>
-                  <td>{{ row.checkInTime ? (row.checkInTime | date:'shortTime') : '—' }}</td>
-                  <td>{{ row.checkOutTime ? (row.checkOutTime | date:'shortTime') : '—' }}</td>
-                  <td>{{ row.workingHours }}</td>
-                  <td><span class="badge bg-light text-dark border">{{ row.status }}</span></td>
-                </tr>
-              } @empty {
-                <tr><td colspan="8" class="text-center text-muted py-4">No records for the selected period.</td></tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    }
-  `
+  imports: [FormsModule, DatePipe, PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent],
+  templateUrl: './reports.component.html',
+  styleUrl: './reports.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ReportsComponent implements OnInit {
   private readonly reportsService = inject(ReportsService);
@@ -189,9 +75,9 @@ export class ReportsComponent implements OnInit {
         this.report.set(res);
         this.loading.set(false);
       },
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
-        this.toastService.error('Unable to generate report.');
+        this.toastService.error(extractHttpErrorMessage(err, 'Unable to generate report.'));
       }
     });
   }
@@ -204,9 +90,9 @@ export class ReportsComponent implements OnInit {
         this.exporting.set(false);
         this.triggerDownload(blob, `Attendance_${from}_${to}.xlsx`);
       },
-      error: () => {
+      error: (err) => {
         this.exporting.set(false);
-        this.toastService.error('Excel export failed.');
+        this.toastService.error(extractHttpErrorMessage(err, 'Excel export failed.'));
       }
     });
   }
@@ -219,9 +105,9 @@ export class ReportsComponent implements OnInit {
         this.exporting.set(false);
         this.triggerDownload(blob, `Attendance_${from}_${to}.pdf`);
       },
-      error: () => {
+      error: (err) => {
         this.exporting.set(false);
-        this.toastService.error('PDF export failed.');
+        this.toastService.error(extractHttpErrorMessage(err, 'PDF export failed.'));
       }
     });
   }

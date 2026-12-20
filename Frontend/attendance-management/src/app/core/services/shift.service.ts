@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { SaveShiftRequest, ShiftDto } from '../models/employee.models';
+import { SaveShiftRequest, ShiftDto } from '../models/shift.models';
 
 @Injectable({ providedIn: 'root' })
 export class ShiftService {

@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { PagedResult } from '../models/employee.models';
+import { PagedResult } from '../models/common.models';
 import { ApplyLeaveRequest, LeaveRequestDto } from '../models/leave.models';
 
 @Injectable({ providedIn: 'root' })

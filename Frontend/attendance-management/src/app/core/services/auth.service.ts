@@ -3,11 +3,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { STORAGE_KEYS } from '../constants/storage-keys.constants';
 import { AuthUser, LoginRequest, LoginResponse, UserRole } from '../models/auth.models';
-
-const TOKEN_KEY = 'ams_access_token';
-const EXPIRES_KEY = 'ams_token_expires_at';
-const USER_KEY = 'ams_user';
 
 @Injectable({
   providedIn: 'root'
@@ -28,9 +25,9 @@ export class AuthService {
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(
       tap((response) => {
-        localStorage.setItem(TOKEN_KEY, response.accessToken);
-        localStorage.setItem(EXPIRES_KEY, response.expiresAtUtc);
-        localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+        localStorage.setItem(STORAGE_KEYS.accessToken, response.accessToken);
+        localStorage.setItem(STORAGE_KEYS.tokenExpiresAt, response.expiresAtUtc);
+        localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(response.user));
         this._token.set(response.accessToken);
         this._currentUser.set(response.user);
       })
@@ -40,15 +37,14 @@ export class AuthService {
   refreshProfile(): Observable<AuthUser> {
     return this.http.get<AuthUser>(`${this.apiUrl}/me`).pipe(
       tap((user) => {
-        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(user));
         this._currentUser.set(user);
       })
     );
   }
 
   logout(redirect = true): void {
-    const hasToken = this._token() !== null;
-    if (hasToken) {
+    if (this._token() !== null) {
       this.http.post(`${this.apiUrl}/logout`, {}).subscribe({ error: () => undefined });
     }
     this.clearSession();
@@ -58,9 +54,9 @@ export class AuthService {
   }
 
   clearSession(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(EXPIRES_KEY);
-    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(STORAGE_KEYS.accessToken);
+    localStorage.removeItem(STORAGE_KEYS.tokenExpiresAt);
+    localStorage.removeItem(STORAGE_KEYS.user);
     this._token.set(null);
     this._currentUser.set(null);
   }
@@ -71,15 +67,15 @@ export class AuthService {
   }
 
   private readValidToken(): string | null {
-    const token = localStorage.getItem(TOKEN_KEY);
-    const expiresAt = localStorage.getItem(EXPIRES_KEY);
+    const token = localStorage.getItem(STORAGE_KEYS.accessToken);
+    const expiresAt = localStorage.getItem(STORAGE_KEYS.tokenExpiresAt);
     if (!token || !expiresAt) {
       return null;
     }
     if (new Date(expiresAt).getTime() <= Date.now()) {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(EXPIRES_KEY);
-      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(STORAGE_KEYS.accessToken);
+      localStorage.removeItem(STORAGE_KEYS.tokenExpiresAt);
+      localStorage.removeItem(STORAGE_KEYS.user);
       return null;
     }
     return token;
@@ -89,7 +85,7 @@ export class AuthService {
     if (!this.readValidToken()) {
       return null;
     }
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = localStorage.getItem(STORAGE_KEYS.user);
     if (!raw) {
       return null;
     }
