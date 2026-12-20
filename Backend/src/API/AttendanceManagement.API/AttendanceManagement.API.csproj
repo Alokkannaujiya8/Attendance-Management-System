@@ -9,11 +9,23 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AttendanceManagement.SharedKernel\AttendanceManagement.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Modules\Auth\AttendanceManagement.Modules.Auth.csproj" />
+    <ProjectReference Include="..\..\Modules\Employees\AttendanceManagement.Modules.Employees.csproj" />
+    <ProjectReference Include="..\..\Modules\Attendance\AttendanceManagement.Modules.Attendance.csproj" />
+    <ProjectReference Include="..\..\Modules\Leaves\AttendanceManagement.Modules.Leaves.csproj" />
+    <ProjectReference Include="..\..\Modules\Shifts\AttendanceManagement.Modules.Shifts.csproj" />
+    <ProjectReference Include="..\..\Modules\Holidays\AttendanceManagement.Modules.Holidays.csproj" />
+    <ProjectReference Include="..\..\Modules\Reports\AttendanceManagement.Modules.Reports.csproj" />
+    <ProjectReference Include="..\..\Modules\Dashboard\AttendanceManagement.Modules.Dashboard.csproj" />
   </ItemGroup>
 
 </Project>

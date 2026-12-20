@@ -1,3 +1,11 @@
+using AttendanceManagement.Modules.Attendance;
+using AttendanceManagement.Modules.Auth;
+using AttendanceManagement.Modules.Employees;
+using AttendanceManagement.Modules.Holidays;
+using AttendanceManagement.Modules.Leaves;
+using AttendanceManagement.Modules.Shifts;
+using AttendanceManagement.SharedKernel.Abstractions;
+
 const string AngularCorsPolicy = "AllowAngularClient";
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +13,17 @@ var builder = WebApplication.CreateBuilder(args);
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? [];
+
+// Shared infrastructure abstractions
+builder.Services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+
+// Register business modules (Modular Monolith)
+builder.Services.AddAuthModule(builder.Configuration);
+builder.Services.AddEmployeesModule(builder.Configuration);
+builder.Services.AddAttendanceModule(builder.Configuration);
+builder.Services.AddLeavesModule(builder.Configuration);
+builder.Services.AddShiftsModule(builder.Configuration);
+builder.Services.AddHolidaysModule(builder.Configuration);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
