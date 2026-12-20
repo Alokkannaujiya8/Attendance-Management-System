@@ -1,0 +1,40 @@
+<main class="shell">
+  <section class="status-card">
+    <div class="brand">
+      <span class="dot" [class]="apiStatus()"></span>
+      <span class="label">STEP 1 &bull; Connectivity Check</span>
+    </div>
+
+    <h1>{{ title() }}</h1>
+    <p class="subtitle">Modular Monolith &bull; .NET 10 Web API &bull; Angular 20 Standalone</p>
+
+    <div class="info-box">
+      <div class="row">
+        <span class="key">Backend API URL</span>
+        <code class="val">{{ apiBaseUrl() }}</code>
+      </div>
+      <div class="row">
+        <span class="key">Health Endpoint</span>
+        <code class="val">/health</code>
+      </div>
+      <div class="row">
+        <span class="key">Status</span>
+        <span class="badge" [class]="apiStatus()">
+          @switch (apiStatus()) {
+            @case ('checking') { Checking... }
+            @case ('connected') { Connected }
+            @case ('error') { Disconnected }
+          }
+        </span>
+      </div>
+    </div>
+
+    <p class="message" [class]="apiStatus()">{{ apiMessage() }}</p>
+
+    <button type="button" class="retry-btn" (click)="verifyConnection()">
+      Re-check Connection
+    </button>
+  </section>
+
+  <router-outlet />
+</main>

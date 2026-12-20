@@ -1,0 +1,97 @@
+# ==============================================================================
+# Attendance Management System - Root .gitignore (.NET 10 + Angular 20)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# .NET / C# Build Artifacts
+# ------------------------------------------------------------------------------
+**/bin/
+**/obj/
+**/out/
+**/publish/
+**/[Bb]uild[Ll]og.*
+**/project.lock.json
+**/project.fragment.lock.json
+**/artifacts/
+
+# Test & Code Coverage Outputs
+**/TestResults/
+**/coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# ------------------------------------------------------------------------------
+# Visual Studio / Rider / VS Code (User-specific IDE files)
+# ------------------------------------------------------------------------------
+.vs/
+**/.vs/
+.idea/
+**/.idea/
+*.suo
+*.user
+*.rsuser
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.DotSettings.user
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# ------------------------------------------------------------------------------
+# Angular / Node.js
+# ------------------------------------------------------------------------------
+**/node_modules/
+**/dist/
+**/.angular/
+**/out-tsc/
+**/bazel-out/
+**/tmp/
+**/.sass-cache/
+**/connect.lock
+**/libpeerconnection.log
+**/.eslintcache
+**/.stylelintcache
+**/.npm/
+
+# ------------------------------------------------------------------------------
+# Environment Files & Local Secrets (Never commit credentials)
+# ------------------------------------------------------------------------------
+.env
+.env.local
+.env.*.local
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/secrets.json
+*.pfx
+*.key
+*.pem
+
+# Keep safe example/template config files tracked
+!.env.example
+!*.env.example
+!**/appsettings.example.json
+!**/appsettings.json
+!**/appsettings.Development.json
+
+# ------------------------------------------------------------------------------
+# Logs, Temporary & OS Files
+# ------------------------------------------------------------------------------
+logs/
+**/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
+.DS_Store
