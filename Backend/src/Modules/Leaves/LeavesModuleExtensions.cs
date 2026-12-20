@@ -1,3 +1,4 @@
+using AttendanceManagement.Modules.Leaves.Contracts;
 using AttendanceManagement.Modules.Leaves.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +16,8 @@ public static class LeavesModuleExtensions
         services.AddDbContext<LeavesDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", LeavesDbContext.Schema)));
+
+        services.AddScoped<ILeaveContract, LeaveContractService>();
 
         return services;
     }

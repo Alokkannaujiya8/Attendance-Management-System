@@ -58,6 +58,11 @@ export const routes: Routes = [
         path: 'attendance',
         loadComponent: () =>
           import('./features/attendance/attendance.component').then((m) => m.AttendanceComponent)
+      },
+      {
+        path: 'leaves',
+        loadComponent: () =>
+          import('./features/leaves/leaves.component').then((m) => m.LeavesComponent)
       }
     ]
   },

@@ -186,7 +186,7 @@ export class MainLayoutComponent {
     { label: 'Dashboard', route: '/dashboard', icon: 'bi-speedometer2', roles: ['Admin', 'HR', 'Employee'], ready: true },
     { label: 'Employees', route: '/employees', icon: 'bi-people', roles: ['Admin', 'HR'], ready: true },
     { label: 'Attendance', route: '/attendance', icon: 'bi-clock-history', roles: ['Admin', 'HR', 'Employee'], ready: true },
-    { label: 'Leaves', route: '/leaves', icon: 'bi-calendar-event', roles: ['Admin', 'HR', 'Employee'], ready: false },
+    { label: 'Leaves', route: '/leaves', icon: 'bi-calendar-event', roles: ['Admin', 'HR', 'Employee'], ready: true },
     { label: 'Shifts', route: '/shifts', icon: 'bi-alarm', roles: ['Admin', 'HR'], ready: true },
     { label: 'Holidays', route: '/holidays', icon: 'bi-sun', roles: ['Admin', 'HR', 'Employee'], ready: true },
     { label: 'Reports', route: '/reports', icon: 'bi-file-earmark-bar-graph', roles: ['Admin', 'HR'], ready: false }

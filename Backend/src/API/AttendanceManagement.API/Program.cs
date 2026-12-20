@@ -147,6 +147,7 @@ try
     app.MapHolidayEndpoints();
     app.MapEmployeeEndpoints();
     app.MapAttendanceEndpoints();
+    app.MapLeaveEndpoints();
 
     await app.RunAsync();
 }
