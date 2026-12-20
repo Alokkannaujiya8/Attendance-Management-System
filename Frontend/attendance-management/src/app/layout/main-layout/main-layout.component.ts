@@ -185,7 +185,7 @@ export class MainLayoutComponent {
   private readonly navItems: NavItem[] = [
     { label: 'Dashboard', route: '/dashboard', icon: 'bi-speedometer2', roles: ['Admin', 'HR', 'Employee'], ready: true },
     { label: 'Employees', route: '/employees', icon: 'bi-people', roles: ['Admin', 'HR'], ready: true },
-    { label: 'Attendance', route: '/attendance', icon: 'bi-clock-history', roles: ['Admin', 'HR', 'Employee'], ready: false },
+    { label: 'Attendance', route: '/attendance', icon: 'bi-clock-history', roles: ['Admin', 'HR', 'Employee'], ready: true },
     { label: 'Leaves', route: '/leaves', icon: 'bi-calendar-event', roles: ['Admin', 'HR', 'Employee'], ready: false },
     { label: 'Shifts', route: '/shifts', icon: 'bi-alarm', roles: ['Admin', 'HR'], ready: true },
     { label: 'Holidays', route: '/holidays', icon: 'bi-sun', roles: ['Admin', 'HR', 'Employee'], ready: true },

@@ -1,3 +1,4 @@
+using AttendanceManagement.Modules.Attendance.Contracts;
 using AttendanceManagement.Modules.Attendance.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +16,8 @@ public static class AttendanceModuleExtensions
         services.AddDbContext<AttendanceDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", AttendanceDbContext.Schema)));
+
+        services.AddScoped<IAttendanceContract, AttendanceContractService>();
 
         return services;
     }

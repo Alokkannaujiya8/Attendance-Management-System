@@ -53,6 +53,11 @@ export const routes: Routes = [
         path: 'holidays',
         loadComponent: () =>
           import('./features/holidays/holidays.component').then((m) => m.HolidaysComponent)
+      },
+      {
+        path: 'attendance',
+        loadComponent: () =>
+          import('./features/attendance/attendance.component').then((m) => m.AttendanceComponent)
       }
     ]
   },
