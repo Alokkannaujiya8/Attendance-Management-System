@@ -1,3 +1,4 @@
+using AttendanceManagement.Modules.Shifts.Contracts;
 using AttendanceManagement.Modules.Shifts.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +16,8 @@ public static class ShiftsModuleExtensions
         services.AddDbContext<ShiftsDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", ShiftsDbContext.Schema)));
+
+        services.AddScoped<IShiftContract, ShiftContractService>();
 
         return services;
     }

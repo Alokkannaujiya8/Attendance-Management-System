@@ -143,6 +143,9 @@ try
 
     app.MapHealthChecks("/health");
     app.MapAuthEndpoints();
+    app.MapShiftEndpoints();
+    app.MapHolidayEndpoints();
+    app.MapEmployeeEndpoints();
 
     await app.RunAsync();
 }

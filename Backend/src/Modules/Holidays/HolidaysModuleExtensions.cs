@@ -1,3 +1,4 @@
+using AttendanceManagement.Modules.Holidays.Contracts;
 using AttendanceManagement.Modules.Holidays.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +16,8 @@ public static class HolidaysModuleExtensions
         services.AddDbContext<HolidaysDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", HolidaysDbContext.Schema)));
+
+        services.AddScoped<IHolidayContract, HolidayContractService>();
 
         return services;
     }
