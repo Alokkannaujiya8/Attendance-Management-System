@@ -1,3 +1,4 @@
+using AttendanceManagement.Modules.Auth.Contracts;
 using AttendanceManagement.Modules.Auth.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -12,9 +13,15 @@ public static class AuthModuleExtensions
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
 
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+
         services.AddDbContext<AuthDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", AuthDbContext.Schema)));
+
+        services.AddSingleton<IPasswordHashingService, PasswordHashingService>();
+        services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<IAuthContract, AuthContractService>();
 
         return services;
     }
