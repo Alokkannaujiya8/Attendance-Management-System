@@ -15,7 +15,10 @@ public static class HolidaysModuleExtensions
 
         services.AddDbContext<HolidaysDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsHistoryTable("__EFMigrationsHistory", HolidaysDbContext.Schema)));
+            {
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", HolidaysDbContext.Schema);
+                sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: [-2]);
+            }));
 
         services.AddScoped<IHolidayContract, HolidayContractService>();
 

@@ -15,7 +15,10 @@ public static class EmployeesModuleExtensions
 
         services.AddDbContext<EmployeesDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsHistoryTable("__EFMigrationsHistory", EmployeesDbContext.Schema)));
+            {
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", EmployeesDbContext.Schema);
+                sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: [-2]);
+            }));
 
         services.AddScoped<IEmployeeContract, EmployeeContractService>();
 

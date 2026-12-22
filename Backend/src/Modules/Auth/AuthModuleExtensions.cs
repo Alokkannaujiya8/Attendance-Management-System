@@ -17,7 +17,10 @@ public static class AuthModuleExtensions
 
         services.AddDbContext<AuthDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsHistoryTable("__EFMigrationsHistory", AuthDbContext.Schema)));
+            {
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", AuthDbContext.Schema);
+                sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: [-2]);
+            }));
 
         services.AddSingleton<IPasswordHashingService, PasswordHashingService>();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();

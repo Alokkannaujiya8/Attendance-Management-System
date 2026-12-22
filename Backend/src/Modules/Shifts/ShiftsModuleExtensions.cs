@@ -15,7 +15,10 @@ public static class ShiftsModuleExtensions
 
         services.AddDbContext<ShiftsDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsHistoryTable("__EFMigrationsHistory", ShiftsDbContext.Schema)));
+            {
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", ShiftsDbContext.Schema);
+                sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: [-2]);
+            }));
 
         services.AddScoped<IShiftContract, ShiftContractService>();
 

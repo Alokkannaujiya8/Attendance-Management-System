@@ -15,7 +15,10 @@ public static class AttendanceModuleExtensions
 
         services.AddDbContext<AttendanceDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsHistoryTable("__EFMigrationsHistory", AttendanceDbContext.Schema)));
+            {
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", AttendanceDbContext.Schema);
+                sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: [-2]);
+            }));
 
         services.AddScoped<IAttendanceContract, AttendanceContractService>();
 

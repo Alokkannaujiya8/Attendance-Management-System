@@ -15,7 +15,10 @@ public static class LeavesModuleExtensions
 
         services.AddDbContext<LeavesDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsHistoryTable("__EFMigrationsHistory", LeavesDbContext.Schema)));
+            {
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", LeavesDbContext.Schema);
+                sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: [-2]);
+            }));
 
         services.AddScoped<ILeaveContract, LeaveContractService>();
 
