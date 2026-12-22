@@ -17,7 +17,15 @@ public static class AuthEndpoints
         group.MapPost("/login", async (LoginRequest request, ISender sender, CancellationToken ct) =>
         {
             var result = await sender.Send(new LoginCommand(request.Email, request.Password), ct);
-            return Results.Ok(result);
+            if (result.IsFailure)
+            {
+                return Results.Problem(
+                    statusCode: StatusCodes.Status401Unauthorized,
+                    title: "Unauthorized",
+                    detail: result.Error.Message);
+            }
+
+            return Results.Ok(result.Value);
         })
         .AllowAnonymous()
         .Produces<LoginResponseDto>(StatusCodes.Status200OK)

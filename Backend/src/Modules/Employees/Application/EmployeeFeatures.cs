@@ -277,3 +277,33 @@ public sealed class DeleteEmployeeCommandHandler(
             await authContract.SetUserActiveStatusAsync(employee.UserId.Value, false, cancellationToken);
     }
 }
+
+public sealed record ResetEmployeePasswordCommand(Guid EmployeeId, string NewPassword) : IRequest;
+
+public sealed class ResetEmployeePasswordCommandValidator : AbstractValidator<ResetEmployeePasswordCommand>
+{
+    public ResetEmployeePasswordCommandValidator()
+    {
+        RuleFor(x => x.EmployeeId).NotEmpty();
+        RuleFor(x => x.NewPassword)
+            .NotEmpty().WithMessage("New password is required.")
+            .MinimumLength(8).WithMessage("Password must be at least 8 characters.");
+    }
+}
+
+public sealed class ResetEmployeePasswordCommandHandler(
+    EmployeesDbContext dbContext,
+    IAuthContract authContract) : IRequestHandler<ResetEmployeePasswordCommand>
+{
+    public async Task Handle(ResetEmployeePasswordCommand request, CancellationToken cancellationToken)
+    {
+        var employee = await dbContext.Employees.AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == request.EmployeeId, cancellationToken)
+            ?? throw new NotFoundException("Employee", request.EmployeeId);
+
+        if (!employee.UserId.HasValue)
+            throw new DomainException("This employee does not have a linked login account.");
+
+        await authContract.ResetPasswordAsync(employee.UserId.Value, request.NewPassword, cancellationToken);
+    }
+}

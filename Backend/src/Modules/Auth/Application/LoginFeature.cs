@@ -1,13 +1,14 @@
 using AttendanceManagement.Modules.Auth.Contracts;
 using AttendanceManagement.Modules.Auth.Infrastructure;
 using AttendanceManagement.SharedKernel.Abstractions;
+using AttendanceManagement.SharedKernel.Common;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace AttendanceManagement.Modules.Auth.Application;
 
-public sealed record LoginCommand(string Email, string Password) : IRequest<LoginResponseDto>;
+public sealed record LoginCommand(string Email, string Password) : IRequest<Result<LoginResponseDto>>;
 
 public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
 {
@@ -26,9 +27,12 @@ public sealed class LoginCommandHandler(
     AuthDbContext dbContext,
     IPasswordHashingService passwordHasher,
     IJwtTokenGenerator jwtTokenGenerator,
-    IDateTimeProvider dateTimeProvider) : IRequestHandler<LoginCommand, LoginResponseDto>
+    IDateTimeProvider dateTimeProvider) : IRequestHandler<LoginCommand, Result<LoginResponseDto>>
 {
-    public async Task<LoginResponseDto> Handle(LoginCommand request, CancellationToken cancellationToken)
+    private static readonly Error InvalidCredentialsError =
+        new("Auth.InvalidCredentials", "Invalid email or password.");
+
+    public async Task<Result<LoginResponseDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
 
@@ -37,10 +41,10 @@ public sealed class LoginCommandHandler(
             .FirstOrDefaultAsync(u => u.Email == normalizedEmail, cancellationToken);
 
         if (user is null || !user.IsActive)
-            throw new UnauthorizedAccessException("Invalid email or password.");
+            return Result.Failure<LoginResponseDto>(InvalidCredentialsError);
 
         if (!passwordHasher.VerifyPassword(user, request.Password, user.PasswordHash))
-            throw new UnauthorizedAccessException("Invalid email or password.");
+            return Result.Failure<LoginResponseDto>(InvalidCredentialsError);
 
         user.LastLoginAt = dateTimeProvider.UtcNow;
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -54,6 +58,6 @@ public sealed class LoginCommandHandler(
             user.IsActive,
             user.LastLoginAt);
 
-        return new LoginResponseDto(token, expiresAtUtc, userDto);
+        return Result.Success(new LoginResponseDto(token, expiresAtUtc, userDto));
     }
 }

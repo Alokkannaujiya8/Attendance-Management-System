@@ -63,4 +63,13 @@ public sealed class AuthContractService(
         user.IsActive = isActive;
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task ResetPasswordAsync(Guid userId, string newPassword, CancellationToken cancellationToken = default)
+    {
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
+            ?? throw new NotFoundException("User", userId);
+
+        user.PasswordHash = passwordHasher.HashPassword(user, newPassword);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 }

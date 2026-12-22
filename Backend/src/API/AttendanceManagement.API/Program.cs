@@ -142,7 +142,10 @@ try
         await DevAdminSeeder.SeedAdminAsync(app.Services, app.Configuration);
     }
 
-    app.UseHttpsRedirection();
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHttpsRedirection();
+    }
     app.UseCors(AngularCorsPolicy);
     app.UseAuthentication();
     app.UseAuthorization();

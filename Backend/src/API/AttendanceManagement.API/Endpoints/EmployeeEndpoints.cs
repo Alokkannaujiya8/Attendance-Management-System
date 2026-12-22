@@ -31,6 +31,8 @@ public sealed record UpdateEmployeeRequest(
     Guid? ShiftId,
     bool IsActive);
 
+public sealed record ResetEmployeePasswordRequest(string NewPassword);
+
 public static class EmployeeEndpoints
 {
     public static IEndpointRouteBuilder MapEmployeeEndpoints(this IEndpointRouteBuilder app)
@@ -139,6 +141,16 @@ public static class EmployeeEndpoints
         })
         .RequireAuthorization("AdminOnly")
         .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id:guid}/reset-password", async (Guid id, ResetEmployeePasswordRequest request, ISender sender, CancellationToken ct) =>
+        {
+            await sender.Send(new ResetEmployeePasswordCommand(id, request.NewPassword), ct);
+            return Results.Ok(new { message = "Password reset successfully." });
+        })
+        .RequireAuthorization("AdminOnly")
+        .Produces(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound);
 
         return app;
